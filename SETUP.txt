@@ -1,0 +1,46 @@
+FARMER ID STATUS — FIELD ENTRY : SETUP (all in the browser, about 10 minutes)
+=============================================================================
+
+Files in this ZIP
+  index.html, app.js, data.js, config.js  -> the website (upload to GitHub)
+  Code.gs                                 -> the Google Sheet script
+  SETUP.txt                               -> this note
+
+STEP 1 — Google Sheet (stores everyone's entries)
+  1. Open sheets.google.com > Blank spreadsheet. Name it e.g. "Farmer ID Field Entries".
+  2. Menu: Extensions > Apps Script. Delete the sample code, paste ALL of Code.gs.
+  3. On line 7 change ADMIN_PIN = '1234' to your own PIN. Click Save (disk icon).
+  4. Click Deploy > New deployment > gear icon > Web app.
+       Execute as:      Me
+       Who has access:  Anyone
+     Click Deploy, then Authorize access (choose your Google account > Advanced >
+     Go to project > Allow).
+  5. Copy the Web app URL (it ends with /exec).
+  The sheet tabs "Entries" and "Config" are created by themselves on the first save.
+
+STEP 2 — GitHub
+  1. github.com > New repository (e.g. farmerid-field-entry) > Create.
+  2. "uploading an existing file" > drag index.html, app.js, data.js, config.js > Commit.
+  3. Open config.js in GitHub > pencil (Edit) > replace PASTE_WEB_APP_URL_HERE with the
+     URL from Step 1 (keep the quotes) > Commit changes.
+
+STEP 3 — Render
+  1. dashboard.render.com > New > Static Site > choose the GitHub repo.
+  2. Build command: leave empty.  Publish directory:  .   (a single dot)
+  3. Create Static Site. After it is live, share the https://....onrender.com link.
+
+USING IT
+  * Anyone with the link can open a village, write their name once at the top, and for each
+    Possible / Not generated farmer press "Generated" (Farmer ID optional) or
+    "Not generated" and write the reason. Entries are saved to the Google Sheet with name and time.
+  * Admin (hide / show tehsils or villages): open the link with #admin at the end,
+    e.g. https://....onrender.com/#admin  — untick, enter your PIN, Save.
+  * PDF / Excel at every level list: A. Generated, B. Possible, C. Not generated,
+    each with the reason entered ("Reason pending" where nothing is entered yet).
+
+LATER UPDATES
+  * New Farmer ID or PM Kisan files: send them to Claude; you get a new data.js.
+    In GitHub open data.js > upload the new one (Add file > Upload files, same name) > Commit.
+    Render redeploys by itself. Entries in the Google Sheet are kept (matched by PM Kisan Reg. No.).
+  * If you ever edit Code.gs: Deploy > Manage deployments > pencil > Version: New version > Deploy
+    (the URL stays the same).
