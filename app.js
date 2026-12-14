@@ -46,8 +46,8 @@ function st(v){
  for(const r of v.pos){const e=E.get(r[3]);if(e&&e.s==='G')gf++;else if(e&&e.s==='N')pr++;else pp++}
  for(const r of v.pen){const e=E.get(r[3]);if(e&&e.s==='G')gf++;else if(e&&e.s==='N')xr++;else xp++}
  const total=v.gen.length+v.pos.length+v.pen.length;
- return {total,ga:v.gen.length,gf,g:v.gen.length+gf,pos:pr+pp,pr,pp,pen:xr+xp,xr,xp,pending:pp+xp}}
-function sumSt(vs){const s={total:0,ga:0,gf:0,g:0,pos:0,pr:0,pp:0,pen:0,xr:0,xp:0,pending:0};for(const v of vs){const x=st(v);for(const k in s)s[k]+=x[k]}return s}
+ return {total,ga:v.gen.length,gf,g:v.gen.length+gf,pos:pr+pp,pr,pp,pen:xr+xp,xr,xp,pending:pp+xp,done:total-pp-xp}}
+function sumSt(vs){const s={total:0,ga:0,gf:0,g:0,pos:0,pr:0,pp:0,pen:0,xr:0,xp:0,pending:0,done:0};for(const v of vs){const x=st(v);for(const k in s)s[k]+=x[k]}return s}
 const hiddenV=v=>HIDDEN.has('t:'+tk(v.tehsil))||HIDDEN.has(v.key);
 
 /* ---------- hierarchy ---------- */
@@ -92,12 +92,14 @@ function cards(s){return `<div class="stats">
  <div class="stat g"><b>${num(s.g)}</b><span>Farmer ID generated<small>${num(s.ga)} by Aadhaar · ${num(s.gf)} confirmed in field</small></span></div>
  <div class="stat a"><b>${num(s.pos)}</b><span>Possible (verify)<small>${num(s.pr)} reason given · ${num(s.pp)} pending</small></span></div>
  <div class="stat p"><b>${num(s.pen)}</b><span>Not generated<small>${num(s.xr)} reason given · ${num(s.xp)} pending</small></span></div>
- <div class="stat"><b>${pct(s.g,s.total)}%</b><span>Coverage<small>${num(s.pending)} cases still pending</small></span></div></div>`}
-const covCell=(g,t)=>{const c=pct(g,t);return `<div class="cov"><i style="--w:${c}%"></i><span>${c}%</span></div>`};
+ <div class="stat"><b>${pct(s.g,s.total)}%</b><span>Coverage (Farmer ID generated)</span>${bar(s.g,s.total,'')}</div>
+ <div class="stat s"><b>${pct(s.done,s.total)}%</b><span>Data submitted<small>${num(s.done)} of ${num(s.total)} · ${num(s.pending)} pending</small></span>${bar(s.done,s.total,'sub')}</div></div>`}
+const covCell=(g,t,cls)=>{const c=pct(g,t);return `<div class="cov ${cls||''}"><i style="--w:${c}%"></i><span>${c}%</span></div>`};
+const bar=(a,t,cls)=>`<div class="sbar ${cls}"><i style="width:${pct(a,t)}%"></i></div>`;
 function row(n,i,lead){const s=sumSt(nodeVill(n)),k=jsq(n.key);
- return `<tr class="click" onclick="go('${k}')"><td class="n">${i+1}</td>${lead}<td class="nm">${esc(nodeName(n))}</td><td class="r">${num(s.total)}</td><td class="r g">${num(s.g)}</td><td class="r a">${num(s.pos)}</td><td class="r p">${num(s.pen)}</td><td class="r"><b>${num(s.pending)}</b></td><td>${covCell(s.g,s.total)}</td>
+ return `<tr class="click" onclick="go('${k}')"><td class="n">${i+1}</td>${lead}<td class="nm">${esc(nodeName(n))}</td><td class="r">${num(s.total)}</td><td class="r g">${num(s.g)}</td><td class="r a">${num(s.pos)}</td><td class="r p">${num(s.pen)}</td><td class="r"><b>${num(s.pending)}</b></td><td>${covCell(s.g,s.total)}</td><td>${covCell(s.done,s.total,'sub')}</td>
  <td onclick="event.stopPropagation()"><button class="btn sm" onclick="pdfScope('${k}')">PDF</button> <button class="btn sm" onclick="xlsxScope('${k}')">Excel</button></td></tr>`}
-const HEADS=`<th class="r">PM Kisan</th><th class="r">Generated</th><th class="r">Possible</th><th class="r">Not generated</th><th class="r">Pending entry</th><th>Coverage</th><th>Download</th>`;
+const HEADS=`<th class="r">PM Kisan</th><th class="r">Generated</th><th class="r">Possible</th><th class="r">Not generated</th><th class="r">Pending entry</th><th>Coverage</th><th>Data submitted</th><th>Download</th>`;
 function renderGroup(n){
  const s=sumSt(n.vill);let h=`<div class="hero"><h2>${LV[n.lvl]} <b>${esc(nodeName(n))}</b><small>${n.vill.length} villages · Farmer ID data as of ${esc(DATA.asOf)}</small></h2></div>${cards(s)}`;
  if(n.lvl!=='b'&&n.kids.length>1) h+=`<h3>${n.lvl==='d'?'Tehsils':'Blocks'}</h3><div class="panel"><table><thead><tr><th>#</th><th>${n.lvl==='d'?'Tehsil':'Block'}</th>${HEADS}</tr></thead><tbody>${n.kids.map((x,i)=>row(x,i,'')).join('')}</tbody></table></div>`;
@@ -202,7 +204,7 @@ function pdfVillage(doc,v){
  doc.setFontSize(12);doc.text('Village: '+v.village,14,24);
  doc.setFont('helvetica','normal');doc.setFontSize(9);doc.setTextColor(90);
  doc.text(`Block ${tc(v.block)}  ·  Tehsil ${tLabel(v.tehsil)}  ·  ${asOf()}`,14,30);
- doc.text(`PM Kisan ${s.total}  ·  Generated ${s.g} (${s.ga} Aadhaar, ${s.gf} field)  ·  Possible ${s.pos}  ·  Not generated ${s.pen}  ·  Pending ${s.pending}`,14,35);doc.setTextColor(0);
+ doc.text(`PM Kisan ${s.total}  ·  Generated ${s.g} (${s.ga} Aadhaar, ${s.gf} field)  ·  Possible ${s.pos}  ·  Not generated ${s.pen}  ·  Coverage ${pct(s.g,s.total)}%  ·  Data submitted ${pct(s.done,s.total)}% (${s.pending} pending)`,14,35);doc.setTextColor(0);
  let y=40;
  const sec=(title,head,body,cols,fill)=>{
   if(y>250){doc.addPage();y=16}
@@ -223,9 +225,9 @@ async function pdfScope(key){if(!needPdf())return;const n=NODES.get(key);busy('M
  if(n.lvl!=='v'){const vs=[...n.vill].sort((a,b)=>a.tehsil.localeCompare(b.tehsil)||a.block.localeCompare(b.block)||a.village.localeCompare(b.village)),S=sumSt(vs);
   doc.setFont('helvetica','bold');doc.setFontSize(15);doc.text('Farmer ID Status — Summary',14,16);doc.setFontSize(12);doc.text(`${LV[n.lvl]}: ${nodeName(n)}`,14,24);
   doc.setFont('helvetica','normal');doc.setFontSize(9);doc.setTextColor(90);doc.text(asOf(),14,30);doc.setTextColor(0);
-  doc.autoTable({startY:35,head:[['#','Tehsil','Block','Village','PM Kisan','Generated','Possible','Not gen.','Pending','Coverage']],
-   body:vs.map((v,i)=>{const s=st(v);return [i+1,tLabel(v.tehsil),tc(v.block),v.village,s.total,s.g,s.pos,s.pen,s.pending,pct(s.g,s.total)+'%']}),
-   foot:[['','','','Total',S.total,S.g,S.pos,S.pen,S.pending,pct(S.g,S.total)+'%']],styles:{fontSize:8.3,cellPadding:1.5},headStyles:{fillColor:[29,35,33]},footStyles:{fillColor:[230,233,229],textColor:20},
+  doc.autoTable({startY:35,head:[['#','Tehsil','Block','Village','PM Kisan','Generated','Possible','Not gen.','Pending','Coverage','Submitted']],
+   body:vs.map((v,i)=>{const s=st(v);return [i+1,tLabel(v.tehsil),tc(v.block),v.village,s.total,s.g,s.pos,s.pen,s.pending,pct(s.g,s.total)+'%',pct(s.done,s.total)+'%']}),
+   foot:[['','','','Total',S.total,S.g,S.pos,S.pen,S.pending,pct(S.g,S.total)+'%',pct(S.done,S.total)+'%']],styles:{fontSize:8.3,cellPadding:1.5},headStyles:{fillColor:[29,35,33]},footStyles:{fillColor:[230,233,229],textColor:20},
    columnStyles:{0:{cellWidth:8,halign:'right'},3:{fontStyle:'bold'}},margin:{left:12,right:12,top:14,bottom:14},didParseCell:c=>{if(c.column.index>=4)c.cell.styles.halign='right'},didDrawPage:()=>footer(doc,`${LV[n.lvl]} ${nodeName(n)} — summary`)});
   let i=0;for(const v of vs){doc.addPage();pdfVillage(doc,v);if(++i%4===0){busy('Making PDF…',i/vs.length);await tick()}}}
  else pdfVillage(doc,n);
@@ -254,11 +256,11 @@ async function xlsxScope(key){if(!window.ExcelJS){alert('Excel library could not
  const n=NODES.get(key),wb=new ExcelJS.Workbook();busy('Making Excel…',0);await tick();
  const vs=[...nodeVill(n)].sort((a,b)=>a.tehsil.localeCompare(b.tehsil)||a.block.localeCompare(b.block)||a.village.localeCompare(b.village));
  if(n.lvl!=='v'){
-  const ws=xSheet(wb,'Summary',`${LV[n.lvl]}: ${nodeName(n)}`,asOf(),['#','Tehsil','Block','Village','PM Kisan','Generated (Aadhaar)','Generated (field)','Possible','Not generated','Pending entry','Coverage'],
-   vs.map((v,i)=>{const s=st(v);return [i+1,tLabel(v.tehsil),tc(v.block),v.village,s.total,s.ga,s.gf,s.pos,s.pen,s.pending,null]}),[6,18,16,24,11,12,12,11,13,12,11]);
-  vs.forEach((v,i)=>{const r=5+i,c=ws.getCell(r,11);c.value={formula:`IF(E${r}=0,0,(F${r}+G${r})/E${r})`};c.numFmt='0.0%'});
+  const ws=xSheet(wb,'Summary',`${LV[n.lvl]}: ${nodeName(n)}`,asOf(),['#','Tehsil','Block','Village','PM Kisan','Generated (Aadhaar)','Generated (field)','Possible','Not generated','Pending entry','Coverage','Data submitted'],
+   vs.map((v,i)=>{const s=st(v);return [i+1,tLabel(v.tehsil),tc(v.block),v.village,s.total,s.ga,s.gf,s.pos,s.pen,s.pending,null,null]}),[6,18,16,24,11,12,12,11,13,12,11,13]);
+  vs.forEach((v,i)=>{const r=5+i,c=ws.getCell(r,11);c.value={formula:`IF(E${r}=0,0,(F${r}+G${r})/E${r})`};c.numFmt='0.0%';const d=ws.getCell(r,12);d.value={formula:`IF(E${r}=0,0,(E${r}-J${r})/E${r})`};d.numFmt='0.0%'});
   const tr=5+vs.length,row=ws.getRow(tr);row.getCell(4).value='Total';'EFGHIJ'.split('').forEach((L,k)=>row.getCell(5+k).value={formula:`SUM(${L}5:${L}${tr-1})`});
-  row.getCell(11).value={formula:`IF(E${tr}=0,0,(F${tr}+G${tr})/E${tr})`};row.getCell(11).numFmt='0.0%';for(let k=1;k<=11;k++){const c=row.getCell(k);c.font={name:'Arial',bold:true};c.border=box}
+  row.getCell(11).value={formula:`IF(E${tr}=0,0,(F${tr}+G${tr})/E${tr})`};row.getCell(11).numFmt='0.0%';row.getCell(12).value={formula:`IF(E${tr}=0,0,(E${tr}-J${tr})/E${tr})`};row.getCell(12).numFmt='0.0%';for(let k=1;k<=12;k++){const c=row.getCell(k);c.font={name:'Arial',bold:true};c.border=box}
   const all=[];vs.forEach(v=>caseRows(v).forEach(r=>all.push([v.village,...r])));
   xSheet(wb,'All cases',`${LV[n.lvl]}: ${nodeName(n)} — all cases`,asOf(),['Village',...XH],all,[20,...XW]).eachRow((row,i)=>{if(i>4)row.getCell(2).font={name:'Arial',size:10,bold:true}});}
  let i=0;for(const v of vs){xSheet(wb,v.village,'Village: '+v.village,`Block ${tc(v.block)}  ·  Tehsil ${tLabel(v.tehsil)}  ·  ${asOf()}`,XH,caseRows(v),XW);if(++i%10===0){busy('Making Excel…',i/vs.length);await tick()}}

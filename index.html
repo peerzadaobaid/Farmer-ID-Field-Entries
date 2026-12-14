@@ -25,8 +25,12 @@ nav{font-size:13px;color:var(--mute);margin-top:2px} nav a{color:var(--blue);cur
 main{max-width:1100px;margin:auto;padding:16px 16px 60px}
 .hero h2{margin:0 0 12px;font-size:22px;font-weight:400} .hero h2 b{font-weight:700} .hero h2 small{display:block;font-size:13px;color:var(--mute)}
 h3{font-size:15px;margin:18px 0 8px}
-.stats{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-bottom:14px}
-@media(max-width:800px){.stats{grid-template-columns:repeat(2,1fr)}}
+.stats{display:grid;grid-template-columns:repeat(6,1fr);gap:10px;margin-bottom:14px}
+@media(max-width:1000px){.stats{grid-template-columns:repeat(3,1fr)}} @media(max-width:600px){.stats{grid-template-columns:repeat(2,1fr)}}
+.stat.s b{color:var(--blue)}
+.sbar{height:7px;border-radius:4px;background:var(--penbg);overflow:hidden;margin-top:6px} .sbar i{display:block;height:100%;background:var(--gen)}
+.sbar.sub{background:#e3eaf4} .sbar.sub i{background:var(--blue)}
+.cov.sub i{background:#e3eaf4} .cov.sub i::after{background:var(--blue)}
 .stat{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
 .stat b{display:block;font-size:23px;line-height:1.15} .stat span{font-size:12px;color:var(--mute)} .stat small{display:block;font-size:11px}
 .stat.g b{color:var(--gen)} .stat.a b{color:var(--amb)} .stat.p b{color:var(--pen)}
